@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Welcome – Society Portal{% endblock %}
+{% block content %}
+
+<div class="hero fade-up">
+    <div class="hero-logo">🏢</div>
+
+    <h1 class="hero-title">
+        Manage Your Society<br><span>Smarter, Together</span>
+    </h1>
+
+    <p class="hero-desc">
+        Report maintenance issues, track complaint status in real time, and keep your community running smoothly.
+    </p>
+
+    <div class="hero-actions">
+        <a href="/login" class="btn btn-primary fade-up fade-up-1">
+            🔑 Resident Login
+        </a>
+        <a href="/register" class="btn btn-outline-light fade-up fade-up-2">
+            ✍️ Create Account
+        </a>
+        <a href="/admin-login" class="btn fade-up fade-up-3"
+           style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;border-radius:10px;padding:0.75rem 2rem;">
+            🛡 Admin Panel
+        </a>
+    </div>
+
+    <div class="feature-row fade-up fade-up-4">
+        <div class="feature-chip">✅ Real-time Status Tracking</div>
+        <div class="feature-chip">📋 Complaint Timeline</div>
+        <div class="feature-chip">📸 Photo Uploads</div>
+        <div class="feature-chip">🔔 Category Filtering</div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Add Complaint – Society Portal{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+<div class="col-lg-7 col-md-9 fade-up">
+
+    <!-- Breadcrumb -->
+    <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:1rem;">
+        <a href="/dashboard" style="color:var(--text-muted);text-decoration:none;">← Back to Dashboard</a>
+    </p>
+
+    <div class="card p-4 p-md-5">
+
+        <div class="mb-4">
+            <h2 class="page-title" style="font-size:1.5rem;">📝 File a Complaint</h2>
+            <p style="color:var(--text-muted);margin-top:4px;font-size:0.88rem;">
+                Provide details about the issue you'd like to report.
+            </p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label for="title">Complaint Title</label>
+                <input type="text" id="title" name="title" class="form-control"
+                       placeholder="Brief description of the issue" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="description">Detailed Description</label>
+                <textarea id="description" name="description" class="form-control"
+                          placeholder="Explain the issue in detail — location, severity, etc." required></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label for="category">Category</label>
+                <select id="category" name="category" class="form-select" required>
+                    <option value="" disabled selected>Select a category</option>
+                    <option>Water</option>
+                    <option>Lift</option>
+                    <option>Electricity</option>
+                    <option>Security</option>
+                    <option>Plumbing</option>
+                    <option>Cleaning</option>
+                    <option>Parking</option>
+                    <option>Other</option>
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label for="image">Attach Photo <span style="font-weight:400;text-transform:none;letter-spacing:0;">(Optional)</span></label>
+                <input type="file" id="image" name="image" class="form-control" accept="image/*">
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2">
+                Submit Complaint
+            </button>
+        </form>
+
+    </div>
+</div>
+</div>
+
+{% endblock %}

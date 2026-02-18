@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – Society Portal{% endblock %}
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header fade-up">
+    <div>
+        <h1 class="page-title">Admin Dashboard</h1>
+        <p class="page-subtitle">All Complaints · <span id="visible-count">{{ complaints | length }}</span> of {{ complaints | length }} shown</p>
+    </div>
+    <!-- Search Box -->
+    <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search by resident, flat, title…" autocomplete="off">
+    </div>
+</div>
+
+<!-- Stats Row -->
+{% set total    = complaints | length %}
+{% set pending  = complaints | selectattr('status', 'equalto', status_pending)     | list | length %}
+{% set progress = complaints | selectattr('status', 'equalto', status_in_progress) | list | length %}
+{% set resolved = complaints | selectattr('status', 'equalto', status_resolved)    | list | length %}
+{% set rejected = complaints | selectattr('status', 'equalto', status_rejected)    | list | length %}
+
+{% if total > 0 %}
+<div class="row g-3 mb-4 fade-up fade-up-1">
+    <div class="col-6 col-md-3">
+        <div class="stat-card" data-filter="all" style="cursor:pointer;">
+            <div class="stat-icon" style="background:rgba(79,142,247,0.15);color:var(--accent);">📋</div>
+            <div><div class="stat-num">{{ total }}</div><div class="stat-name">Total</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card" data-filter="Pending" style="cursor:pointer;">
+            <div class="stat-icon" style="background:rgba(245,158,11,0.15);color:var(--warning);">⏳</div>
+            <div><div class="stat-num">{{ pending }}</div><div class="stat-name">Pending</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card" data-filter="In Progress" style="cursor:pointer;">
+            <div class="stat-icon" style="background:rgba(56,189,248,0.15);color:var(--info);">🔧</div>
+            <div><div class="stat-num">{{ progress }}</div><div class="stat-name">In Progress</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card" data-filter="Resolved" style="cursor:pointer;">
+            <div class="stat-icon" style="background:rgba(34,197,94,0.15);color:var(--success);">✅</div>
+            <div><div class="stat-num">{{ resolved }}</div><div class="stat-name">Resolved</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="filter-bar fade-up fade-up-2">
+    <button class="filter-chip active" data-filter="all">All <span class="filter-count">{{ total }}</span></button>
+    <button class="filter-chip" data-filter="Pending">Pending <span class="filter-count">{{ pending }}</span></button>
+    <button class="filter-chip" data-filter="In Progress">In Progress <span class="filter-count">{{ progress }}</span></button>
+    <button class="filter-chip" data-filter="Resolved">Resolved <span class="filter-count">{{ resolved }}</span></button>
+    <button class="filter-chip" data-filter="Rejected">Rejected <span class="filter-count">{{ rejected }}</span></button>
+</div>
+{% endif %}
+
+<!-- Complaints Grid -->
+<div class="row g-4" id="complaints-grid">
+{% for c in complaints %}
+<div class="col-md-6 col-lg-4 complaint-col fade-up"
+     style="animation-delay: {{ loop.index0 * 0.06 }}s;"
+     data-status="{{ c.status }}"
+     data-search="{{ c.user.name | lower }} {{ c.user.flat_number | lower }} {{ c.title | lower }} {{ c.category | lower }}">
+<div class="card complaint-card h-100">
+
+    <!-- Resident Info -->
+    <div class="resident-tag">
+        <span class="resident-avatar">{{ c.user.name[0] | upper }}</span>
+        <div>
+            <div class="resident-name">{{ c.user.name }}</div>
+            <div class="resident-flat">Flat {{ c.user.flat_number }}</div>
+        </div>
+    </div>
+
+    <hr style="border-color:var(--border);margin: 0.75rem 0;">
+
+    <!-- Complaint Header -->
+    <div class="card-header-meta">
+        <div>
+            <div class="complaint-title">{{ c.title }}</div>
+            <div class="complaint-meta mt-1">
+                <span>🏷 {{ c.category }}</span>
+                <span>📅 {{ c.created_at.strftime('%d %b %Y') }}</span>
+            </div>
+        </div>
+        {% if c.status == status_pending %}
+            <span class="badge badge-pending">⏳ Pending</span>
+        {% elif c.status == status_in_progress %}
+            <span class="badge badge-progress">🔧 In Progress</span>
+        {% elif c.status == status_resolved %}
+            <span class="badge badge-resolved">✅ Resolved</span>
+        {% else %}
+            <span class="badge badge-rejected">✖ Rejected</span>
+        {% endif %}
+    </div>
+
+    <!-- Complaint Image -->
+    {% if c.image %}
+        <img src="{{ url_for('static', filename='uploads/' + c.image) }}"
+             class="complaint-img" alt="Complaint image">
+    {% endif %}
+
+    <!-- Timeline -->
+    <div class="timeline">
+        <div class="timeline-label">Status History</div>
+        {% if c.status_logs %}
+            {% for log in c.status_logs %}
+            <div class="timeline-item">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="timeline-dot"></span>
+                    <span class="timeline-status">{{ log.status }}</span>
+                </div>
+                <span class="timeline-time">{{ log.changed_at.strftime('%d %b, %I:%M %p') }}</span>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="timeline-item">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="timeline-dot"></span>
+                    <span class="timeline-status">{{ c.status }}</span>
+                </div>
+                <span class="timeline-time">{{ c.created_at.strftime('%d %b, %I:%M %p') }}</span>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Status Update Form -->
+    {% set next_options = next_status_options.get(c.id, []) %}
+    {% if next_options %}
+    <form method="POST" action="/update/{{ c.id }}" class="update-form">
+        <div class="d-flex gap-2 align-items-center">
+            <select name="status" class="form-select flex-grow-1" required>
+                {% for option in next_options %}
+                    <option value="{{ option }}">{{ option }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary" style="white-space:nowrap;padding:0.45rem 1.1rem;">
+                Update
+            </button>
+        </div>
+    </form>
+    {% else %}
+    <div style="font-size:0.78rem;color:var(--text-dim);margin-top:1rem;text-align:center;">
+        Status is final
+    </div>
+    {% endif %}
+
+</div>
+</div>
+{% else %}
+<div class="col-12 fade-up">
+    <div class="empty-state">
+        <div class="empty-state-icon">📭</div>
+        <div class="empty-state-title">No complaints submitted yet</div>
+        <p>Complaints filed by residents will appear here.</p>
+    </div>
+</div>
+{% endfor %}
+</div>
+
+<!-- No Results State (hidden by default) -->
+<div id="no-results" class="empty-state" style="display:none;">
+    <div class="empty-state-icon">🔍</div>
+    <div class="empty-state-title">No results found</div>
+    <p>Try adjusting your filter or search query.</p>
+    <button class="btn btn-secondary mt-3" onclick="resetFilters()">Clear Filters</button>
+</div>
+
+<script>
+(function() {
+    let activeFilter = 'all';
+    let searchQuery = '';
+
+    const grid = document.getElementById('complaints-grid');
+    const cards = document.querySelectorAll('.complaint-col');
+    const noResults = document.getElementById('no-results');
+    const visibleCount = document.getElementById('visible-count');
+
+    function applyFilters() {
+        let visible = 0;
+        cards.forEach(card => {
+            const status = card.dataset.status;
+            const search = card.dataset.search;
+            const statusMatch = activeFilter === 'all' || status === activeFilter;
+            const searchMatch = !searchQuery || search.includes(searchQuery.toLowerCase());
+            const show = statusMatch && searchMatch;
+            card.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+        visibleCount.textContent = visible;
+        noResults.style.display = (visible === 0 && cards.length > 0) ? 'block' : 'none';
+        grid.style.display = visible === 0 ? 'none' : '';
+    }
+
+    // Filter chips
+    document.querySelectorAll('.filter-chip, .stat-card[data-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            activeFilter = btn.dataset.filter;
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            const chip = document.querySelector(`.filter-chip[data-filter="${activeFilter}"]`);
+            if (chip) chip.classList.add('active');
+            applyFilters();
+        });
+    });
+
+    // Search
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) {
+        searchInput.addEventListener('input', e => {
+            searchQuery = e.target.value.trim();
+            applyFilters();
+        });
+    }
+
+    window.resetFilters = function() {
+        activeFilter = 'all';
+        searchQuery = '';
+        if (searchInput) searchInput.value = '';
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        const all = document.querySelector('.filter-chip[data-filter="all"]');
+        if (all) all.classList.add('active');
+        applyFilters();
+    };
+})();
+</script>
+
+{% endblock %}
